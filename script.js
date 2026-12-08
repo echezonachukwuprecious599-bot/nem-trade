@@ -1,64 +1,57 @@
 "use strict";
 /* =====================================================================
-   ★★★  NEM_TRADE — DAILY RATE SETTINGS — EDIT ONLY THIS BLOCK  ★★★
+   NEM_TRADE — DAILY SETTINGS — EDIT ONLY THIS BLOCK
    ---------------------------------------------------------------------
-   PUBLIC SETTINGS ONLY. This file is published with the website —
-   it holds only the rates and fees that customers are allowed to see.
+   Public settings only: the rates and fees customers are allowed
+   to see. Every morning, update nemBuy / nemSell for the day and
+   coinUsdPrice if a coin price has moved a lot. Save the file —
+   the rates strip and the calculator update by themselves.
 
-   Every morning:
-     1. Set the NEM_TRADE customer rates (nemBuy / nemSell) for the day.
-     2. Update coinUsdPrice if a coin price has moved a lot.
-     3. Update the gas fees in "networks" if network fees have changed.
-   Save the file. That is all — the rates table, the calculator and
-   the WhatsApp order message all update by themselves.
-
-   Rates are Naira per $1 of coin value.
-   Starting defaults are the worked example from 7 Dec 2026:
-   USDT nemBuy 1498, nemSell 1432. The same defaults are copied to
-   BTC / ETH / SOL as placeholders — set each coin's real rates
-   before taking orders in that coin.
+   Rates are Naira per $1 of coin value, the same for every coin.
+   8 Dec 2026 evening: nemBuy 1503, nemSell 1436.
+   Coin dollar prices: BTC 47500, ETH 1450, SOL 59.50, USDT 1.
    ===================================================================== */
 const CONFIG = {
   // Both numbers are HERS (confirmed 8 Dec 2026). Never use any other number.
   whatsappLines: [
-    { label: "Line 1", intl: "2347051470602", display: "0705 147 0602" },
-    { label: "Line 2", intl: "2347072815360", display: "0707 281 5360" }
+    { label: "Line 1", intl: "2347051470602", display: "07051470602" },
+    { label: "Line 2", intl: "2347072815360", display: "07072815360" }
   ],
   minimumUsd: 10,          // Minimum trade: $10
-  rateLockMinutes: 10,     // Quoted rate is locked for 10 minutes
+  orderEmailEndpoint: "https://formsubmit.co/ajax/echezonachukwuprecious599@gmail.com",
 
   coins: {
     USDT: {
       name: "Tether (USDT)",
-      coinUsdPrice: 1,                 // Reference price of 1 USDT in dollars
-      nemBuy: 1498,                    // Customer buys from NEM_TRADE at this rate (₦ per $)
-      nemSell: 1432,                   // Customer sells to NEM_TRADE at this rate (₦ per $)
-      networks: { "TRC20": 1500, "BEP20": 500, "ERC20": 7500, "Solana": 300 } // gas fee in Naira
+      coinUsdPrice: 1,
+      nemBuy: 1503,
+      nemSell: 1436,
+      networks: { "TRC20": 1500, "BEP20": 500, "ERC20": 7500, "Solana": 300 } // network fee in Naira
     },
     BTC: {
       name: "Bitcoin (BTC)",
-      coinUsdPrice: 47392,             // Reference only (7 Dec 2026 close) — confirm on WhatsApp
-      nemBuy: 1498,
-      nemSell: 1432,
+      coinUsdPrice: 47500,
+      nemBuy: 1503,
+      nemSell: 1436,
       networks: { "Bitcoin": 4500 }
     },
     ETH: {
       name: "Ethereum (ETH)",
-      coinUsdPrice: 1442,              // Reference only (7 Dec 2026 close) — confirm on WhatsApp
-      nemBuy: 1498,
-      nemSell: 1432,
+      coinUsdPrice: 1450,
+      nemBuy: 1503,
+      nemSell: 1436,
       networks: { "ERC20": 7500, "BEP20": 500 }
     },
     SOL: {
       name: "Solana (SOL)",
-      coinUsdPrice: 59.10,             // Reference only (7 Dec 2026 close) — confirm on WhatsApp
-      nemBuy: 1498,
-      nemSell: 1432,
+      coinUsdPrice: 59.50,
+      nemBuy: 1503,
+      nemSell: 1436,
       networks: { "Solana": 300 }
     }
   }
 };
-/* ===================  END OF EDITABLE SETTINGS  =================== */
+/* ===================  END OF DAILY SETTINGS  =================== */
 
 
 /* ------------------------- Helpers ------------------------- */
@@ -82,16 +75,47 @@ function activeRate() {
   return mode === "buy" ? c.nemBuy : c.nemSell;
 }
 
+/* Pure maths, shared by the page and the order sender.
+   Returns every figure for a given dollar amount. */
+function computeOrder(coinSym, coinCfg, side, usd, gas) {
+  const coinAmount = usd / coinCfg.coinUsdPrice;
+  if (side === "buy") {
+    const price = usd * coinCfg.nemBuy;
+    return {
+      rate: coinCfg.nemBuy,
+      coinAmount: coinAmount,
+      priceNgn: price,
+      networkFee: gas,
+      totalPay: price + gas,
+      nairaReceive: null
+    };
+  }
+  const receive = usd * coinCfg.nemSell;
+  return {
+    rate: coinCfg.nemSell,
+    coinAmount: coinAmount,
+    priceNgn: receive,
+    networkFee: gas,
+    totalPay: null,
+    nairaReceive: receive
+  };
+}
+
 /* ------------------------- Page setup ------------------------- */
-function buildRatesTable() {
-  const body = $("ratesBody");
-  body.innerHTML = "";
+function buildRatesStrip() {
+  const strip = $("ratesStrip");
+  strip.innerHTML = "";
   Object.keys(CONFIG.coins).forEach((sym) => {
     const c = CONFIG.coins[sym];
-    const tr = document.createElement("tr");
-    tr.innerHTML = "<td>" + sym + "</td><td>" + fmtNGN(c.nemBuy) + "</td><td>" +
-      fmtNGN(c.nemSell) + "</td><td>$" + c.coinUsdPrice.toLocaleString("en-US") + "</td>";
-    body.appendChild(tr);
+    const row = document.createElement("div");
+    row.className = "rate-row";
+    const a = document.createElement("span");
+    a.textContent = sym;
+    const b = document.createElement("span");
+    b.textContent = "Buy " + fmtNGN(c.nemBuy) + " · Sell " + fmtNGN(c.nemSell);
+    row.appendChild(a);
+    row.appendChild(b);
+    strip.appendChild(row);
   });
 }
 
@@ -110,14 +134,13 @@ function buildNetworkSelect() {
   sel.innerHTML = "";
   Object.keys(currentCoin().networks).forEach((n) => {
     const o = document.createElement("option");
-    o.value = n; o.textContent = n + " (gas fee " + fmtNGN(currentCoin().networks[n]) + ")";
+    o.value = n; o.textContent = n + " (fee " + fmtNGN(currentCoin().networks[n]) + ")";
     sel.appendChild(o);
   });
 }
 
 /* ------------------------- Calculator ------------------------- */
 function readUsd() {
-  // The dollar amount is the single source of truth.
   const usd = parseFloat($("usdInput").value);
   return isNaN(usd) || usd < 0 ? 0 : usd;
 }
@@ -139,96 +162,105 @@ function renderSummary() {
   const sym = $("coinSelect").value;
   const c = currentCoin();
   const usd = readUsd();
-  const gas = currentGas();
-  const belowMin = usd > 0 && usd < CONFIG.minimumUsd;
+  const o = computeOrder(sym, c, mode, usd, currentGas());
 
-  $("minWarning").hidden = !belowMin;
-  $("sellNote").hidden = mode !== "sell";
+  $("minWarning").hidden = !(usd > 0 && usd < CONFIG.minimumUsd);
+  $("sumRate").textContent = fmtNGN(o.rate) + " / $";
 
   if (usd <= 0) {
-    $("sumPrice").textContent = "—";
     $("sumGas").textContent = "—";
-    $("sumTotal").textContent = "—";
+    $("sumPay").textContent = "—";
     $("sumReceive").textContent = "—";
     return;
   }
 
   if (mode === "buy") {
-    const price = usd * c.nemBuy;
-    $("sumPrice").textContent = fmtCoin(usd / c.coinUsdPrice, sym) + " × " + fmtNGN(c.nemBuy) + "/$ = " + fmtNGN(price);
-    $("sumGas").textContent = fmtNGN(gas) + " (" + $("networkSelect").value + ")";
-    $("sumTotalLabel").textContent = "Total you pay";
-    $("sumTotal").textContent = fmtNGN(price + gas);
-    $("sumReceive").textContent = fmtCoin(usd / c.coinUsdPrice, sym) + " exactly";
+    $("sumGas").textContent = fmtNGN(o.networkFee);
+    $("sumPay").textContent = fmtNGN(o.totalPay);
+    $("sumReceive").textContent = fmtCoin(o.coinAmount, sym);
   } else {
-    const receive = usd * c.nemSell;
-    $("sumPrice").textContent = fmtCoin(usd / c.coinUsdPrice, sym) + " × " + fmtNGN(c.nemSell) + "/$ = " + fmtNGN(receive);
-    $("sumGas").textContent = "Paid from your own wallet when you send the coin";
-    $("sumTotalLabel").textContent = "You will receive (Naira)";
-    $("sumTotal").textContent = fmtNGN(receive);
-    $("sumReceive").textContent = fmtNGN(receive) + " to your bank";
+    $("sumGas").textContent = "Paid from your wallet";
+    $("sumPay").textContent = fmtCoin(o.coinAmount, sym);
+    $("sumReceive").textContent = fmtNGN(o.nairaReceive);
   }
 }
 
-/* ------------------------- Order message ------------------------- */
-/* This message is written by the CUSTOMER, in the customer's own
-   WhatsApp. It contains customer-facing order details only — the
-   same figures the customer already saw on this page. */
+/* ------------------------- Order sending ------------------------- */
+/* The order is sent by the site itself, straight to the shop inbox.
+   The customer types it once and cannot change it after tapping. */
+function makeReference() {
+  const d = new Date();
+  const ymd = d.getFullYear().toString() +
+    String(d.getMonth() + 1).padStart(2, "0") +
+    String(d.getDate()).padStart(2, "0");
+  const rand = String(Math.floor(1000 + Math.random() * 9000));
+  return "NEM-" + ymd + "-" + rand;
+}
+
 function validateOrder() {
   const warnings = [];
   const usd = readUsd();
-  if (usd <= 0) warnings.push("Please enter an amount first.");
+  if (usd <= 0) warnings.push("Please enter an amount.");
   if (usd > 0 && usd < CONFIG.minimumUsd) warnings.push("Minimum trade is $10.");
-  if (!$("nameInput").value.trim()) warnings.push("Please enter your name.");
+  if (!$("nameInput").value.trim()) warnings.push("Please enter your full name.");
+  if (!$("phoneInput").value.trim()) warnings.push("Please enter your WhatsApp number.");
   if (mode === "buy") {
     const a = $("walletInput").value.trim();
     const b = $("walletInput2").value.trim();
     if (!a) warnings.push("Please enter your wallet address.");
-    if (a && a !== b) warnings.push("The two wallet addresses do not match — please check them.");
+    if (a && a !== b) warnings.push("The two wallet addresses do not match.");
   } else {
-    if (!$("bankInput").value.trim()) warnings.push("Please enter your bank details for your Naira payment.");
+    if (!$("bankNameInput").value.trim()) warnings.push("Please enter your bank name.");
+    if (!$("bankAccountInput").value.trim()) warnings.push("Please enter your account number.");
+    if (!$("bankName2Input").value.trim()) warnings.push("Please enter your account name.");
   }
   return warnings;
 }
 
-function buildOrderMessage() {
+function buildOrderPayload(reference) {
   const sym = $("coinSelect").value;
   const c = currentCoin();
   const usd = readUsd();
-  const gas = currentGas();
   const network = $("networkSelect").value;
-  const name = $("nameInput").value.trim();
-  const coinAmt = usd / c.coinUsdPrice;
-  const lines = [];
+  const o = computeOrder(sym, c, mode, usd, currentGas());
 
-  lines.push("NEM_TRADE ORDER — " + (mode === "buy" ? "BUY" : "SELL"));
-  lines.push("Name: " + name);
-  lines.push("Coin: " + c.name);
-  lines.push("Network: " + network);
-  lines.push("Amount: " + fmtCoin(coinAmt, sym) + " (" + fmtUSD(usd) + ")");
+  const payload = {
+    reference: reference,
+    side: mode === "buy" ? "BUY" : "SELL",
+    coin: c.name,
+    network: network,
+    amount_usd: fmtUSD(usd),
+    rate: fmtNGN(o.rate) + " per $",
+    network_fee: mode === "buy" ? fmtNGN(o.networkFee) : "Paid from sender wallet",
+    coin_amount: fmtCoin(o.coinAmount, sym),
+    customer_name: $("nameInput").value.trim(),
+    customer_whatsapp: $("phoneInput").value.trim(),
+    _subject: "New NEM_TRADE order " + reference,
+    _template: "table",
+    _captcha: "false"
+  };
 
   if (mode === "buy") {
-    const price = usd * c.nemBuy;
-    lines.push("Coin price: " + fmtNGN(price) + " (" + fmtNGN(c.nemBuy) + " per $)");
-    lines.push("Gas / network fee: " + fmtNGN(gas));
-    lines.push("TOTAL I WILL PAY: " + fmtNGN(price + gas));
-    lines.push("I will receive: " + fmtCoin(coinAmt, sym) + " exactly");
-    lines.push("My wallet address (" + network + "): " + $("walletInput").value.trim());
+    payload.total_pay = fmtNGN(o.totalPay);
+    payload.coin_amount_received = fmtCoin(o.coinAmount, sym);
+    payload.wallet_address = $("walletInput").value.trim();
   } else {
-    const receive = usd * c.nemSell;
-    lines.push("Coin price: " + fmtNGN(receive) + " (" + fmtNGN(c.nemSell) + " per $)");
-    lines.push("Gas / network fee: paid from my own wallet when I send the coin");
-    lines.push("I will send: " + fmtCoin(coinAmt, sym));
-    lines.push("I WILL RECEIVE: " + fmtNGN(receive) + " to my bank");
-    lines.push("My bank details: " + $("bankInput").value.trim());
+    payload.naira_to_receive = fmtNGN(o.nairaReceive);
+    payload.coin_amount_sent = fmtCoin(o.coinAmount, sym);
+    payload.bank_name = $("bankNameInput").value.trim();
+    payload.bank_account_number = $("bankAccountInput").value.trim();
+    payload.bank_account_name = $("bankName2Input").value.trim();
   }
-  lines.push("Rate locked for " + CONFIG.rateLockMinutes + " minutes from this order.");
-  return lines.join("\n");
+  return payload;
 }
 
-function sendOrder(lineIdx) {
-  const warnings = validateOrder();
+async function placeOrder(evt) {
+  evt.preventDefault();
   const warnBox = $("formWarning");
+  $("successPanel").hidden = true;
+  $("errorPanel").hidden = true;
+
+  const warnings = validateOrder();
   if (warnings.length) {
     warnBox.textContent = "⚠ " + warnings.join(" ");
     warnBox.hidden = false;
@@ -236,9 +268,34 @@ function sendOrder(lineIdx) {
     return;
   }
   warnBox.hidden = true;
-  const url = "https://wa.me/" + CONFIG.whatsappLines[lineIdx].intl +
-    "?text=" + encodeURIComponent(buildOrderMessage());
-  window.open(url, "_blank");
+
+  const reference = makeReference();
+  const btn = $("orderBtn");
+  btn.disabled = true;
+  btn.textContent = "Sending…";
+
+  try {
+    const res = await fetch(CONFIG.orderEmailEndpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify(buildOrderPayload(reference))
+    });
+    if (!res.ok) throw new Error("send failed");
+
+    const name = $("nameInput").value.trim();
+    const text = "Hello NEM_TRADE, I just placed an order. Reference: " + reference + ". Name: " + name;
+    $("notifyBtn").href = "https://wa.me/" + CONFIG.whatsappLines[0].intl +
+      "?text=" + encodeURIComponent(text);
+    $("successRef").textContent = reference;
+    $("successPanel").hidden = false;
+    $("successPanel").scrollIntoView({ behavior: "smooth", block: "center" });
+    btn.textContent = "Place order";
+  } catch (err) {
+    $("errorPanel").hidden = false;
+    $("errorPanel").scrollIntoView({ behavior: "smooth", block: "center" });
+    btn.disabled = false;
+    btn.textContent = "Place order";
+  }
 }
 
 /* ------------------------- Mode toggle ------------------------- */
@@ -253,7 +310,7 @@ function setMode(m) {
 
 /* ------------------------- Wire up ------------------------- */
 document.addEventListener("DOMContentLoaded", () => {
-  buildRatesTable();
+  buildRatesStrip();
   buildCoinSelect();
   buildNetworkSelect();
   renderSummary();
@@ -264,8 +321,7 @@ document.addEventListener("DOMContentLoaded", () => {
   $("ngnInput").addEventListener("input", syncFromNgn);
   $("modeBuy").addEventListener("click", () => setMode("buy"));
   $("modeSell").addEventListener("click", () => setMode("sell"));
-  $("orderBtn1").addEventListener("click", () => sendOrder(0));
-  $("orderBtn2").addEventListener("click", () => sendOrder(1));
+  $("orderForm").addEventListener("submit", placeOrder);
 
   const checkWallet = () => {
     const a = $("walletInput").value.trim();

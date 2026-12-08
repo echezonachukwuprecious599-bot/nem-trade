@@ -3,62 +3,31 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NEM_TRADE — Buy &amp; Sell Crypto Fast | USDT, BTC, ETH, SOL</title>
-<meta name="description" content="NEM_TRADE: buy and sell USDT, BTC, ETH and SOL for Naira. Clear rates, gas fee shown openly, minimum trade $10. Orders go straight to WhatsApp.">
+<title>NEM_TRADE — Buy &amp; Sell Crypto</title>
+<meta name="description" content="NEM_TRADE: buy and sell USDT, BTC, ETH and SOL for Naira. Fast, clear, no hidden charges. Minimum trade $10.">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
-<header class="topbar">
-  <div class="wrap topbar-inner">
-    <div class="logo">NEM<span>_TRADE</span></div>
-    <nav class="nav">
-      <a href="#rates">Rates</a>
-      <a href="#calculator">Calculator</a>
-      <a href="#how">How it works</a>
-      <a href="#soon">Coming soon</a>
-      <a href="#contact">Contact</a>
-    </nav>
+<div class="wrap">
+
+  <header class="header">
+    <div class="logo">NEM_TRADE</div>
+    <p class="tagline">Buy &amp; sell crypto — fast, clear, no hidden charges.</p>
+  </header>
+
+  <div class="rates" id="ratesStrip" aria-label="Today's rates">
+    <!-- Filled from the settings in script.js. Fallback row below. -->
+    <div class="rate-row"><span>USDT</span><span>Buy ₦1,503 · Sell ₦1,436</span></div>
   </div>
-</header>
 
-<section class="hero">
-  <div class="wrap">
-    <h1>Buy &amp; sell crypto, fast and clear.</h1>
-    <p class="hero-sub">USDT · BTC · ETH · SOL — for Naira. You see the full price, the gas fee, and exactly what you will receive. Nothing hidden.</p>
-    <p class="hero-points">Minimum trade <strong>$10</strong> &nbsp;·&nbsp; Rate locked for <strong>10 minutes</strong> after you order &nbsp;·&nbsp; Orders go straight to WhatsApp</p>
-    <a class="btn btn-big" href="#calculator">Start an order</a>
-  </div>
-</section>
-
-<section id="rates" class="section">
-  <div class="wrap">
-    <h2>Today's rates</h2>
-    <p class="note">Today's rate — confirm on WhatsApp, locked 10 minutes. Rates are per $1 of coin value and change daily.</p>
-    <div class="table-scroll">
-      <table class="rates-table">
-        <thead>
-          <tr><th>Coin</th><th>You buy at (₦/$)</th><th>You sell at (₦/$)</th><th>Reference price</th></tr>
-        </thead>
-        <tbody id="ratesBody">
-          <!-- Filled from the CONFIG block in script.js. Fallback row below. -->
-          <tr><td>USDT</td><td>₦1,498</td><td>₦1,432</td><td>$1.00</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-</section>
-
-<section id="calculator" class="section section-alt">
-  <div class="wrap">
-    <h2>Calculator &amp; order</h2>
-
+  <main class="card">
     <div class="toggle-row" role="group" aria-label="Buy or sell">
-      <button type="button" id="modeBuy" class="toggle active">I want to BUY</button>
-      <button type="button" id="modeSell" class="toggle">I want to SELL</button>
+      <button type="button" id="modeBuy" class="toggle active">Buy</button>
+      <button type="button" id="modeSell" class="toggle">Sell</button>
     </div>
 
-    <form id="orderForm" autocomplete="off">
+    <form id="orderForm" autocomplete="off" novalidate>
       <label class="field">
         <span>Coin</span>
         <select id="coinSelect"></select>
@@ -69,116 +38,90 @@
         <select id="networkSelect"></select>
       </label>
 
-      <div class="amount-grid">
-        <label class="field">
-          <span>Amount in dollars ($)</span>
-          <input type="number" id="usdInput" min="0" step="any" inputmode="decimal" placeholder="e.g. 100">
-        </label>
-        <label class="field">
-          <span>Amount in Naira (₦)</span>
-          <input type="number" id="ngnInput" min="0" step="any" inputmode="decimal" placeholder="e.g. 150000">
-        </label>
-      </div>
-      <p class="hint">Type in either box — the other one calculates for you.</p>
-      <p id="minWarning" class="warning" hidden>⚠ Minimum trade is $10. Please increase the amount.</p>
+      <label class="field">
+        <span>Amount ($)</span>
+        <input type="number" id="usdInput" min="0" step="any" inputmode="decimal" placeholder="e.g. 100">
+      </label>
 
-      <div class="summary" id="summaryBox" aria-live="polite">
-        <h3>Your order, in full — nothing hidden</h3>
-        <dl>
-          <div><dt>Coin price</dt><dd id="sumPrice">—</dd></div>
-          <div><dt>Gas / network fee</dt><dd id="sumGas">—</dd></div>
-          <div class="total"><dt id="sumTotalLabel">Total you pay</dt><dd id="sumTotal">—</dd></div>
-          <div class="receive"><dt>You will receive</dt><dd id="sumReceive">—</dd></div>
-        </dl>
-        <p class="note" id="sellNote" hidden>When you sell, you send the coin from your own wallet — your wallet's sending fee is paid from your wallet, not by NEM_TRADE. The Naira above is exactly what you will receive.</p>
+      <label class="field">
+        <span>Amount (₦)</span>
+        <input type="number" id="ngnInput" min="0" step="any" inputmode="decimal" placeholder="e.g. 150000">
+      </label>
+      <p id="minWarning" class="warning" hidden>Minimum trade is $10.</p>
+
+      <div class="summary" aria-live="polite">
+        <div><span>Rate</span><strong id="sumRate">—</strong></div>
+        <div><span>Network fee</span><strong id="sumGas">—</strong></div>
+        <div><span>You pay</span><strong id="sumPay">—</strong></div>
+        <div class="receive"><span>You receive</span><strong id="sumReceive">—</strong></div>
       </div>
 
       <label class="field">
-        <span>Your name</span>
-        <input type="text" id="nameInput" placeholder="Your name" required>
+        <span>Full name</span>
+        <input type="text" id="nameInput" placeholder="Your full name">
+      </label>
+
+      <label class="field">
+        <span>WhatsApp number</span>
+        <input type="tel" id="phoneInput" placeholder="e.g. 0803 000 0000">
       </label>
 
       <div id="buyFields">
         <label class="field">
-          <span>Your wallet address (where your coin will be sent)</span>
+          <span>Wallet address</span>
           <input type="text" id="walletInput" placeholder="Paste your wallet address">
         </label>
         <label class="field">
-          <span>Type the wallet address again — one wrong letter and crypto is lost forever</span>
-          <input type="text" id="walletInput2" placeholder="Paste the same wallet address again">
+          <span>Wallet address again</span>
+          <input type="text" id="walletInput2" placeholder="Paste the same address again">
         </label>
-        <p id="walletWarning" class="warning" hidden>⚠ The two wallet addresses do not match. Please check them carefully.</p>
+        <p id="walletWarning" class="warning" hidden>The two wallet addresses do not match.</p>
       </div>
 
       <div id="sellFields" hidden>
         <label class="field">
-          <span>Your bank details (where your Naira will be sent — bank name, account number, account name)</span>
-          <textarea id="bankInput" rows="3" placeholder="Bank name, account number, account name"></textarea>
+          <span>Bank name</span>
+          <input type="text" id="bankNameInput" placeholder="e.g. GTBank">
         </label>
-        <p class="hint">After you place the order, the address to send your coin to will be given to you on WhatsApp. Never send coin before that.</p>
+        <label class="field">
+          <span>Account number</span>
+          <input type="text" id="bankAccountInput" inputmode="numeric" placeholder="Your account number">
+        </label>
+        <label class="field">
+          <span>Account name</span>
+          <input type="text" id="bankName2Input" placeholder="Name on the account">
+        </label>
       </div>
 
-      <p class="pay-note">Payment: bank details are sent on WhatsApp after your order. Only pay after you receive them there.</p>
-
-      <div class="order-buttons">
-        <button type="button" id="orderBtn1" class="btn">Send order on WhatsApp — Line 1</button>
-        <button type="button" id="orderBtn2" class="btn btn-secondary">Send order on WhatsApp — Line 2</button>
-      </div>
       <p id="formWarning" class="warning" hidden></p>
+
+      <button type="submit" id="orderBtn" class="btn">Place order</button>
     </form>
-  </div>
-</section>
 
-<section id="how" class="section">
-  <div class="wrap">
-    <h2>How it works</h2>
-    <ol class="steps">
-      <li><strong>Pick your coin and amount</strong> in the calculator — minimum $10.</li>
-      <li><strong>See everything:</strong> the price, the gas / network fee, your total, and exactly what you will receive.</li>
-      <li><strong>Send your order on WhatsApp.</strong> Bank details are sent on WhatsApp after your order.</li>
-      <li><strong>You pay,</strong> and your payment is confirmed from the real bank alert.</li>
-      <li><strong>Your coin is sent straight to your wallet address</strong> — or, if you are selling, your Naira is sent to your bank.</li>
-    </ol>
-    <p class="note">Your quoted rate is locked for 10 minutes. If the market moves after that, you will be given a fresh rate before any money moves — you can accept it or cancel, free.</p>
-  </div>
-</section>
-
-<section id="soon" class="section section-alt">
-  <div class="wrap">
-    <h2>Coming soon</h2>
-    <div class="cards">
-      <div class="card">
-        <h3>Data &amp; Airtime</h3>
-        <p>Buy data and airtime for any Nigerian network, at a clear price.</p>
-        <p class="badge">Coming soon — no ordering yet</p>
-      </div>
-      <div class="card">
-        <h3>Gift Cards</h3>
-        <p>Sell your gift cards for Naira, and buy gift cards safely.</p>
-        <p class="badge">Coming soon — no ordering yet</p>
-      </div>
+    <div id="successPanel" class="panel success" hidden>
+      <p class="panel-title">✅ Order received.</p>
+      <p>Your reference: <strong id="successRef"></strong></p>
+      <p>We will message you on WhatsApp shortly.</p>
+      <a id="notifyBtn" class="btn btn-light" href="#" target="_blank" rel="noopener">Notify us on WhatsApp for faster reply</a>
     </div>
-  </div>
-</section>
 
-<section id="contact" class="section">
-  <div class="wrap">
-    <h2>Contact NEM_TRADE</h2>
-    <p>Message us on WhatsApp — both lines are ours:</p>
-    <p class="contact-lines">
-      <a class="btn" href="https://wa.me/2347051470602" target="_blank" rel="noopener">WhatsApp Line 1 — 0705 147 0602</a>
-      <a class="btn btn-secondary" href="https://wa.me/2347072815360" target="_blank" rel="noopener">WhatsApp Line 2 — 0707 281 5360</a>
-    </p>
-    <p class="note">You can also reach us on Facebook and TikTok — anywhere is fine.</p>
-  </div>
-</section>
+    <div id="errorPanel" class="panel error" hidden>
+      <p class="panel-title">⚠ Your order could not be sent.</p>
+      <p>Please check your connection and try again, or message us on WhatsApp:</p>
+      <a class="btn btn-light" href="https://wa.me/2347051470602" target="_blank" rel="noopener">WhatsApp — 07051470602</a>
+    </div>
+  </main>
 
-<footer class="footer">
-  <div class="wrap">
-    <p>NEM_TRADE — buy &amp; sell USDT, BTC, ETH, SOL. Minimum trade $10.</p>
-    <p class="note">Crypto prices move fast. Every rate is confirmed on WhatsApp before payment, and is locked for 10 minutes after your order. Always check your wallet address and network carefully — crypto sent to a wrong address cannot be recovered.</p>
-  </div>
-</footer>
+  <p class="how">How it works: Place order → We confirm on WhatsApp → You pay → Coin lands in your wallet.</p>
+
+  <p class="soon">Data / Airtime &amp; Gift Cards — Coming soon</p>
+
+  <footer class="footer">
+    <p>Questions? WhatsApp: <a href="https://wa.me/2347051470602" target="_blank" rel="noopener">07051470602</a> · <a href="https://wa.me/2347072815360" target="_blank" rel="noopener">07072815360</a></p>
+    <p class="fine">NEM_TRADE · Minimum trade $10</p>
+  </footer>
+
+</div>
 
 <script src="script.js"></script>
 </body>
