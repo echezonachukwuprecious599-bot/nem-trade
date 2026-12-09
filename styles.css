@@ -135,3 +135,33 @@ body { background: radial-gradient(120% 500px at 50% -80px, #2a1503 0%, #0c0c0e 
 .rate-row:nth-child(4) span:first-child::before { background: #9945ff; }
 .rate-row span:last-child { font-weight: 600; }
 .sendnote { text-align: center; color: #8a8a8a; font-size: 13px; margin: 10px 0 0; }
+
+/* --- v7: hero card + service tiles + coin icon circles --- */
+.hero {
+  background: linear-gradient(160deg, #1c1108 0%, #141416 55%, #101012 100%);
+  border: 1px solid #3a2a18; border-radius: 20px;
+  padding: 26px 18px 20px; margin-bottom: 18px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+}
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 22px; }
+.tile {
+  display: flex; align-items: center; gap: 10px;
+  background: #16161a; border: 1px solid #2b2b30; border-radius: 14px;
+  padding: 12px 14px; font-size: 14px; font-weight: 600;
+}
+.tile-ico {
+  width: 34px; height: 34px; flex: none; border-radius: 10px;
+  background: #f26522; color: #141414; font-size: 18px; font-weight: 900;
+  display: flex; align-items: center; justify-content: center;
+}
+.tile em { display: block; font-style: normal; font-size: 11px; color: #f26522; font-weight: 700; letter-spacing: 1px; }
+.soon-tile { opacity: .75; }
+.rate-row span:first-child::before {
+  width: 30px; height: 30px; border-radius: 50%; flex: none;
+  display: flex; align-items: center; justify-content: center;
+  color: #ffffff; font-size: 14px; font-weight: 900;
+}
+.rate-row:nth-child(1) span:first-child::before { content: "₮"; background: #26a17b; }
+.rate-row:nth-child(2) span:first-child::before { content: "₿"; background: #f7931a; }
+.rate-row:nth-child(3) span:first-child::before { content: "Ξ"; background: #627eea; }
+.rate-row:nth-child(4) span:first-child::before { content: "◎"; background: #9945ff; }
