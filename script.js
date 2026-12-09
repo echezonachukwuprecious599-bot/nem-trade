@@ -17,7 +17,7 @@ const CONFIG = {
     { label: "Line 1", intl: "2347051470602", display: "07051470602" },
     { label: "Line 2", intl: "2347072815360", display: "07072815360" }
   ],
-  minimumUsd: 10,          // Minimum trade: $10
+  minimumUsd: 5,           // Minimum trade: $5
   orderEmailEndpoint: "https://formsubmit.co/ajax/echezonachukwuprecious599@gmail.com",
 
   coins: {
@@ -201,7 +201,7 @@ function validateOrder() {
   const warnings = [];
   const usd = readUsd();
   if (usd <= 0) warnings.push("Please enter an amount.");
-  if (usd > 0 && usd < CONFIG.minimumUsd) warnings.push("Minimum trade is $10.");
+  if (usd > 0 && usd < CONFIG.minimumUsd) warnings.push("Minimum trade is $5.");
   if (!$("nameInput").value.trim()) warnings.push("Please enter your full name.");
   if (!$("phoneInput").value.trim()) warnings.push("Please enter your WhatsApp number.");
   if (mode === "buy") {
